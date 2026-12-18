@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Release workflow: pushing a `v*` tag checks that every version matches and publishes a GitHub release from this changelog.
+
 ## [0.1.0] - 2026-12-18
 
 First release.

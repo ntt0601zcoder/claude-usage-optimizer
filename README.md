@@ -69,6 +69,8 @@ plugins/<name>/
   hooks/register.ts(x)            the mod itself
   tests/*.test.ts(x)              tests run by `claude plugin test`
 docs/REFERENCES.md                prior art that inspired the design
+scripts/                          release checks and notes
+.github/workflows/release.yml     publishes a release when a tag is pushed
 ```
 
 ## Development
@@ -82,6 +84,23 @@ claude plugin test plugins/read-router
 ```
 
 To try a local change, add the clone as a marketplace (`claude plugin marketplace add .`) and install from it. A plugin installed from a folder is read from that folder, so `/reload-plugins` picks up your edits.
+
+## Releasing
+
+Releases are made by pushing a tag. All plugins share one version.
+
+1. Set the new version in each `plugins/*/.claude-plugin/plugin.json` and in every entry of `.claude-plugin/marketplace.json`.
+2. In `CHANGELOG.md`, rename `## [Unreleased]` to `## [X.Y.Z] - YYYY-MM-DD`, add a fresh `## [Unreleased]` above it, and update the links at the bottom.
+3. Check, commit, tag and push:
+
+   ```bash
+   scripts/check-release.sh X.Y.Z
+   git commit -am "Release vX.Y.Z"
+   git tag vX.Y.Z
+   git push origin main vX.Y.Z
+   ```
+
+The [Release workflow](.github/workflows/release.yml) checks again that every version matches the tag, then publishes a GitHub release with that version's changelog section.
 
 ## Contributing
 
