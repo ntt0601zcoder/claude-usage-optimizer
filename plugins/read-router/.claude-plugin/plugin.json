@@ -1,6 +1,6 @@
 {
   "name": "read-router",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Big file reads and big connector results are condensed by a cheaper helper model first; Claude gets line-numbered notes and the path to the full text",
   "userConfig": {
     "helperModel": {

@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-18
+
+First stable release. The four plugins and their settings are now considered stable.
+
 ### Added
 
 - Release workflow: pushing a `v*` tag checks that every version matches and publishes a GitHub release from this changelog.
@@ -30,5 +34,6 @@ First release.
 - Each plugin writes a per-session ledger under `~/.claude/claude-usage-optimizer/`.
 - Plugin marketplace manifest, tests for every plugin, and the MIT license.
 
-[Unreleased]: https://github.com/ntt0601zcoder/claude-usage-optimizer/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/ntt0601zcoder/claude-usage-optimizer/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/ntt0601zcoder/claude-usage-optimizer/compare/v0.1.0...v1.0.0
 [0.1.0]: https://github.com/ntt0601zcoder/claude-usage-optimizer/releases/tag/v0.1.0

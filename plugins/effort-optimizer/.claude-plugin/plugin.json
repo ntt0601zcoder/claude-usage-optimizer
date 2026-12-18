@@ -1,6 +1,6 @@
 {
   "name": "effort-optimizer",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "A cheap judge reads each prompt you send and picks the effort the turn needs; the turn's model requests run at that level, lower than your setting when the job is easy. Your own effort setting is never changed",
   "userConfig": {
     "judgeModel": {

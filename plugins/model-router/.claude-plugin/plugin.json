@@ -1,6 +1,6 @@
 {
   "name": "model-router",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "A cheap judge reads each sub-agent's task before it starts and runs simple jobs on Haiku, everyday jobs on Sonnet, and leaves hard jobs on the main model. Never moves a job to a costlier model",
   "userConfig": {
     "judgeModel": {
