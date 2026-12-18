@@ -1,0 +1,47 @@
+{
+  "name": "read-router",
+  "version": "0.1.0",
+  "description": "Big file reads and big connector results are condensed by a cheaper helper model first; Claude gets line-numbered notes and the path to the full text",
+  "userConfig": {
+    "helperModel": {
+      "type": "string",
+      "title": "Helper model",
+      "description": "The model that reads big text before Claude does",
+      "default": "haiku",
+      "options": [
+        "haiku",
+        "sonnet"
+      ]
+    },
+    "minTokens": {
+      "type": "number",
+      "title": "Smallest file to condense (tokens)",
+      "description": "A file read under about this many tokens reaches Claude whole",
+      "default": 3000
+    },
+    "minConnectorTokens": {
+      "type": "number",
+      "title": "Smallest connector result to condense (tokens)",
+      "description": "An MCP tool result under about this many tokens reaches Claude whole",
+      "default": 5000
+    },
+    "routeConnectors": {
+      "type": "boolean",
+      "title": "Condense connector results",
+      "description": "Also condense big results from MCP tools; the full text is saved to a file Claude can read by range",
+      "default": true
+    },
+    "inSubagents": {
+      "type": "boolean",
+      "title": "Also in sub-agents",
+      "description": "Condense reads made by sub-agents too, not only by the main chat",
+      "default": false
+    },
+    "skipConnectors": {
+      "type": "string",
+      "title": "Connectors to leave whole",
+      "description": "Comma-separated parts of MCP tool names whose results always reach Claude verbatim (browsers, design tools and the app's own servers are already left whole)",
+      "default": ""
+    }
+  }
+}

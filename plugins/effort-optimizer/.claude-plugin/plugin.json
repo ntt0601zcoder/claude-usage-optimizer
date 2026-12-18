@@ -1,0 +1,39 @@
+{
+  "name": "effort-optimizer",
+  "version": "0.1.0",
+  "description": "A cheap judge reads each prompt you send and picks the effort the turn needs; the turn's model requests run at that level, lower than your setting when the job is easy. Your own effort setting is never changed",
+  "userConfig": {
+    "judgeModel": {
+      "type": "string",
+      "title": "Judge model",
+      "description": "Who reads each prompt: haiku (cheapest) or sonnet",
+      "default": "haiku",
+      "options": ["haiku", "sonnet"]
+    },
+    "minLevel": {
+      "type": "string",
+      "title": "Lowest effort it may pick",
+      "description": "The router never goes below this level",
+      "default": "low",
+      "options": ["low", "medium", "high"]
+    },
+    "allowRaise": {
+      "type": "boolean",
+      "title": "Also raise effort for hard prompts",
+      "description": "Off: only ever lowers effort, so it can only save. On: a hard prompt may run above your setting, which costs more",
+      "default": false
+    },
+    "minConfidence": {
+      "type": "number",
+      "title": "Confidence needed to change effort",
+      "description": "From 0 to 1: how sure the judge must be",
+      "default": 0.6
+    },
+    "maxWaitMs": {
+      "type": "number",
+      "title": "Longest wait for the judge (ms)",
+      "description": "Past this, the turn starts at your own level",
+      "default": 3000
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "name": "claude-usage-optimizer",
+  "owner": {
+    "name": "ntt"
+  },
+  "description": "Mods that make Claude Code usage last longer: read routing, model routing, effort tuning, savings",
+  "plugins": [
+    {
+      "name": "read-router",
+      "source": "./plugins/read-router",
+      "description": "Big file reads and connector results are condensed by Haiku first; Claude gets line-numbered notes and the path",
+      "version": "0.1.0"
+    },
+    {
+      "name": "model-router",
+      "source": "./plugins/model-router",
+      "description": "A cheap judge picks Haiku, Sonnet or the main model for each sub-agent's task; never moves a job to a costlier model",
+      "version": "0.1.0"
+    },
+    {
+      "name": "effort-optimizer",
+      "source": "./plugins/effort-optimizer",
+      "description": "A cheap judge picks the effort each prompt needs; the turn runs at that level, your own setting never changes",
+      "version": "0.1.0"
+    },
+    {
+      "name": "savings",
+      "source": "./plugins/savings",
+      "description": "/savings: what the usage mods did today and in all, in tokens",
+      "version": "0.1.0"
+    }
+  ]
+}

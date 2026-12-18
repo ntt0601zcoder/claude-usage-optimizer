@@ -1,0 +1,32 @@
+{
+  "name": "model-router",
+  "version": "0.1.0",
+  "description": "A cheap judge reads each sub-agent's task before it starts and runs simple jobs on Haiku, everyday jobs on Sonnet, and leaves hard jobs on the main model. Never moves a job to a costlier model",
+  "userConfig": {
+    "judgeModel": {
+      "type": "string",
+      "title": "Judge model",
+      "description": "Who reads each sub-agent's task: haiku (cheapest) or sonnet (better on borderline tasks)",
+      "default": "haiku",
+      "options": ["haiku", "sonnet"]
+    },
+    "minConfidence": {
+      "type": "number",
+      "title": "Confidence needed to move a job down",
+      "description": "From 0 to 1: how sure the judge must be before a job runs on a cheaper model",
+      "default": 0.6
+    },
+    "agentTypes": {
+      "type": "string",
+      "title": "Agent types to route",
+      "description": "Comma-separated sub-agent types the router may move. Types with a model of their own (Explore, plugin agents) are best left out",
+      "default": "general-purpose,claude"
+    },
+    "timeoutMs": {
+      "type": "number",
+      "title": "Judge time limit (ms)",
+      "description": "Past this, the sub-agent starts on the model it would have had",
+      "default": 8000
+    }
+  }
+}

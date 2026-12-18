@@ -1,0 +1,2 @@
+# Types the engine lays beside a loaded mod; regenerated at every load
+plugins/*/.claude-plugin/types/
