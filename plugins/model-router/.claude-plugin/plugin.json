@@ -8,7 +8,10 @@
       "title": "Judge model",
       "description": "Who reads each sub-agent's task: haiku (cheapest) or sonnet (better on borderline tasks)",
       "default": "haiku",
-      "options": ["haiku", "sonnet"]
+      "options": [
+        "haiku",
+        "sonnet"
+      ]
     },
     "minConfidence": {
       "type": "number",
@@ -28,5 +31,7 @@
       "description": "Past this, the sub-agent starts on the model it would have had",
       "default": 8000
     }
-  }
+  },
+  "license": "MIT",
+  "repository": "https://github.com/ntt0601zcoder/claude-usage-optimizer"
 }

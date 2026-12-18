@@ -2,5 +2,7 @@
   "name": "savings",
   "version": "0.1.0",
   "description": "/savings opens a side pane with what read-router, model-router and effort-optimizer did today and in all: tokens kept out of Claude's context, jobs moved to cheaper models, turns run at lower effort, and what the helper models used",
-  "types": "./types/index.d.ts"
+  "types": "./types/index.d.ts",
+  "license": "MIT",
+  "repository": "https://github.com/ntt0601zcoder/claude-usage-optimizer"
 }

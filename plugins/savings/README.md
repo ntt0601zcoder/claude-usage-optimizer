@@ -1,19 +1,28 @@
 # savings
 
-Gõ `/savings` để mở bảng bên cạnh, cho biết các mod trong bộ này đã làm được gì, **hôm nay** và **từ trước tới nay**:
+Type `/savings` to open a side pane showing what the plugins in this marketplace did, **today** and **in all**:
 
-- **Read Router**: số token đã giữ ngoài ngữ cảnh của Claude (văn bản gốc → ghi chú) và số lần chuyển cho Haiku đọc.
-- **Model Router**: số sub-agent đã chuyển sang Haiku hoặc Sonnet trên tổng số được chấm.
-- **Effort Optimizer**: số lượt đã chạy ở effort thấp hơn, kèm từng kiểu hạ (ví dụ `high → low ×3`).
-- **Helper**: tổng token các model phụ (người đọc, người chấm) đã dùng, để so với phần tiết kiệm.
+- **Read Router**: tokens kept out of Claude's context (original text → notes) and the number of hand-offs to the helper.
+- **Model Router**: sub-agents moved to Haiku or Sonnet, out of all that were judged.
+- **Effort Optimizer**: turns run at a lower effort, with each kind of change (for example `high → low ×3`).
+- **Helpers**: tokens the helper models (the reader and the judges) used, to weigh against what was saved.
 
-Bảng tự cập nhật sau mỗi lượt; nút **Refresh** cập nhật ngay. Chỉ tính bằng token, không quy ra tiền.
+The pane refreshes after every turn, and the **Refresh** button updates it at once. Figures are in tokens only, not money.
 
-Số liệu đọc từ các file `~/.claude/claude-usage-optimizer/<mod>/ledger/<session>.jsonl` (và file `ledger.jsonl` của bản đầu) mà ba mod kia ghi. Con số của Read Router tính mỗi văn bản một lần; nếu không có mod, văn bản đó còn bị gửi lại ở mọi tin nhắn sau, nên mức tiết kiệm thật lớn hơn.
+## Install
 
-Ở nơi không có bảng bên cạnh, `/savings` trả lời bằng vài dòng chữ.
+```bash
+/plugin marketplace add ntt0601zcoder/claude-usage-optimizer
+/plugin install savings@claude-usage-optimizer
+```
 
-## Kiểm tra
+## Details
+
+- **Source:** the figures come from the ledgers the other three plugins write, `~/.claude/claude-usage-optimizer/<plugin>/ledger/<session>.jsonl`, plus the single `ledger.jsonl` of their first version.
+- **Real savings are larger:** Read Router's figure counts each text once. Without the plugin, that text would be sent again with every later message.
+- **Surfaces without a side pane:** there, `/savings` answers with a few lines of text.
+
+## Test
 
 ```bash
 claude plugin validate plugins/savings

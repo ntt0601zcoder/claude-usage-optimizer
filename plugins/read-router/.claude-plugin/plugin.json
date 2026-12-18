@@ -43,5 +43,7 @@
       "description": "Comma-separated parts of MCP tool names whose results always reach Claude verbatim (browsers, design tools and the app's own servers are already left whole)",
       "default": ""
     }
-  }
+  },
+  "license": "MIT",
+  "repository": "https://github.com/ntt0601zcoder/claude-usage-optimizer"
 }

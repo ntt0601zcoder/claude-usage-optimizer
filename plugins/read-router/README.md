@@ -1,31 +1,68 @@
 # read-router
 
-Khi Claude đọc một file văn bản lớn (mặc định từ khoảng 3.000 token) hoặc nhận kết quả lớn từ một connector MCP (từ khoảng 5.000 token), một model rẻ hơn (Haiku, hoặc Sonnet nếu chọn) đọc trước và viết ghi chú. Claude chỉ nhận ghi chú (mô tả, bản đồ theo số dòng, các mục chính, điểm cần lưu ý) cùng đường dẫn tới bản đầy đủ, nên đoạn văn bản dài không nằm trong ngữ cảnh và không bị gửi lại ở mỗi tin nhắn.
+Keeps large text out of Claude's context. When Claude reads a large text file, or gets a large result from an MCP connector, a cheaper helper model (Haiku, or Sonnet if you choose) reads it first and writes notes:
 
-## Khi nào không can thiệp
+- a short description;
+- a map by line number;
+- the key items;
+- anything worth noting.
 
-- File nhỏ hơn ngưỡng, ảnh, PDF, notebook, file nhị phân, file trên khoảng 3,5 MB.
-- Read có `limit` từ 400 dòng trở xuống (Claude cần chữ chính xác, ví dụ để Edit).
-- Read có `allow_large: true` hoặc `pages`.
-- Sub-agent (trừ khi bật `inSubagents`).
-- Connector của app, trình duyệt, terminal, artifacts (Claude cần nguyên văn).
-- Model phụ lỗi hoặc quá thời gian: đọc như bình thường.
+Claude gets those notes plus the path to the full text. The long text never enters the conversation, so it is not re-sent with every later message.
 
-Kết quả connector đầy đủ được lưu ở `~/.claude/claude-usage-optimizer/read-router/results/<session>/<tool_use_id>.txt` để Claude đọc theo đoạn; Claude đọc các file này không phải hỏi quyền (chỉ file nằm thật trong thư mục đó), và file cũ hơn 7 ngày được xóa khi phiên bắt đầu. Đọc lại một file chưa đổi thì dùng lại ghi chú cũ, không gọi Haiku lần nữa. Dòng rất dài (code nén, JSON một dòng) được chia thành mẩu đánh số `12.1`, `12.2`… để Haiku đọc đủ.
+## Install
 
-Mỗi lần chuyển giao ghi một dòng vào `~/.claude/claude-usage-optimizer/read-router/ledger/<session>.jsonl`, mỗi phiên một file (dành cho mod savings).
+```bash
+/plugin marketplace add ntt0601zcoder/claude-usage-optimizer
+/plugin install read-router@claude-usage-optimizer
+```
 
-Connector của trình duyệt, Playwright, Figma, simulator, ảnh chụp màn hình, và kết quả có ảnh luôn đến Claude nguyên văn; thêm tên khác vào `skipConnectors` nếu cần.
+## When it steps aside
 
-## Lệnh
+- Files under the threshold, images, PDFs, notebooks, binary files, and files over about 3.5 MB.
+- `Read` calls with a `limit` of 400 lines or less. Claude needs the exact text then, for example to `Edit`.
+- `Read` calls with `allow_large: true` or `pages`.
+- Sub-agents, unless `inSubagents` is on.
+- Connectors whose output Claude needs verbatim:
+  - the app's own servers;
+  - browsers and Playwright;
+  - terminals, artifacts, Figma and simulators;
+  - screenshots, and any result that contains an image.
+- The helper fails or times out: the read happens as usual.
 
-`/read-router` xem trạng thái và số token đã tiết kiệm; thêm `on`, `off`, `full` (kết quả lớn tiếp theo đi nguyên văn), `haiku`, `sonnet`, `reset`.
+## Details
 
-## Cài đặt (userConfig)
+- **Full results:** a connector's full result is saved to `~/.claude/claude-usage-optimizer/read-router/results/<session>/<tool_use_id>.txt`.
+  - Claude can read these files by range without a permission prompt. This holds only for files truly inside that folder.
+  - Files older than 7 days are removed when a session starts.
+- **Unchanged files:** re-reading an unchanged file reuses its notes, with no new helper call.
+- **Very long lines:** minified code or one-line JSON is split into numbered pieces (`12.1`, `12.2`, …), so the helper sees every character.
+- **Ledger:** each hand-off adds a line to `~/.claude/claude-usage-optimizer/read-router/ledger/<session>.jsonl`, for the `savings` plugin.
 
-`helperModel`, `minTokens`, `minConnectorTokens`, `routeConnectors`, `skipConnectors`, `inSubagents`.
+## Command
 
-## Kiểm tra
+`/read-router` shows the status and the tokens saved. Options:
+
+| Option | Effect |
+|---|---|
+| `on` | Turn the plugin on |
+| `off` | Turn the plugin off |
+| `full` | Send the next large result verbatim |
+| `haiku` | Use Haiku as the helper |
+| `sonnet` | Use Sonnet as the helper |
+| `reset` | Clear the counts |
+
+## Settings
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `helperModel` | `haiku` | The model that reads first: `haiku` or `sonnet` |
+| `minTokens` | `3000` | Files under about this many tokens reach Claude whole |
+| `minConnectorTokens` | `5000` | MCP results under about this many tokens reach Claude whole |
+| `routeConnectors` | `true` | Also condense large MCP results |
+| `skipConnectors` | `""` | Comma-separated parts of MCP tool names to always pass verbatim |
+| `inSubagents` | `false` | Condense reads made by sub-agents too |
+
+## Test
 
 ```bash
 claude plugin validate plugins/read-router

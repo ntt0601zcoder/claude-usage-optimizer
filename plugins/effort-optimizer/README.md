@@ -1,38 +1,60 @@
 # effort-optimizer
 
-Mỗi khi bạn gửi tin nhắn, một model chấm việc rẻ (Haiku mặc định) đọc tin nhắn đó, kèm câu trả lời gần nhất của Claude để hiểu những câu ngắn như "ok", "làm đi". Nó chọn mức effort mà lượt này cần:
+Each time you send a message, a cheap judge reads it and picks the effort this turn needs. The judge is Haiku by default. It also reads Claude's last reply, so it understands short messages such as "ok" or "go ahead".
 
-| Mức | Ví dụ |
+| Level | Examples |
 |---|---|
-| `low` | cảm ơn, có/không, hỏi nhanh, đồng ý một bước dễ, sửa một dòng, chạy lệnh có sẵn |
-| `medium` | việc thường ngày đã rõ yêu cầu: tính năng nhỏ, sửa lỗi đơn giản, giải thích code |
-| `high` | làm nhiều bước, gỡ lỗi chưa rõ nguyên nhân, review, lập kế hoạch nhiều file |
-| `xhigh` | kiến trúc, lỗi tinh vi về đồng thời hay bảo mật, thuật toán khó |
-| `max` | suy luận khó nhất, khi sai thì tốn kém và khó phát hiện |
+| `low` | thanks, yes/no, a quick question, approving an easy step, a one-line fix, running a known command |
+| `medium` | everyday work with a clear ask: a small feature, a simple bug fix, explaining code |
+| `high` | multi-step work, debugging an unknown cause, reviews, multi-file plans |
+| `xhigh` | architecture, subtle concurrency or security bugs, hard algorithms |
+| `max` | the hardest reasoning, where mistakes are costly and hard to spot |
 
-Mọi lần gọi model trong lượt đó chạy ở mức đã chọn. **Cài đặt effort của bạn không bị đổi**: mức mới chỉ áp cho lượt này, lượt sau được chấm lại.
+Every model request in that turn runs at the chosen level. **Your effort setting is never changed:** the level applies to this turn only, and the next turn is judged again.
 
-Mặc định mod chỉ **hạ** effort, nên chỉ có thể tiết kiệm. Bật `allowRaise` thì việc khó có thể chạy cao hơn mức của bạn (tốn hơn).
+By default the plugin only **lowers** effort, so it can only save. Turn on `allowRaise` to let hard work run above your setting, which costs more.
 
-## Khi nào không can thiệp
+## Install
 
-- Tin nhắn không do bạn gõ (thông báo, tin từ phiên khác, plugin), lệnh slash.
-- Tin bạn gõ chen vào lượt đang chạy không được chấm riêng; phần còn lại của lượt đó quay về mức effort của bạn.
-- Sub-agent (đã có model-router lo).
-- Model không có effort, hoặc effort đang đặt bằng số.
-- Model chấm việc không chắc (dưới `minConfidence`), lỗi, hoặc trả lời chậm quá `maxWaitMs` (mặc định 3 giây). Việc chấm chạy song song ngay khi bạn gửi, nên thường không làm chậm lượt.
+```bash
+/plugin marketplace add ntt0601zcoder/claude-usage-optimizer
+/plugin install effort-optimizer@claude-usage-optimizer
+```
 
-Mỗi lượt được chấm ghi một dòng vào `~/.claude/claude-usage-optimizer/effort-optimizer/ledger/<session>.jsonl`, mỗi phiên một file (dành cho mod savings).
+## When it steps aside
 
-## Lệnh
+- Messages you did not type, such as notifications, messages from other sessions and plugins, and slash commands.
+- A message you type into a running turn is not judged on its own. The rest of that turn goes back to your own level.
+- Sub-agents, which model-router handles.
+- Models without effort levels, or effort set as a number.
+- The judge is not confident enough (below `minConfidence`), fails, or takes longer than `maxWaitMs`. The default wait is 3 s, capped at 8 s. Judging starts the moment you send, so it rarely delays the turn.
 
-`/effort-optimizer` xem trạng thái và 5 lượt gần nhất; thêm `auto` (mặc định, áp dụng), `suggest` (chỉ hiện gợi ý ở dòng trạng thái), `off`, `haiku`, `sonnet` (đổi model chấm việc), `reset`.
+Each judged turn adds a line to `~/.claude/claude-usage-optimizer/effort-optimizer/ledger/<session>.jsonl`, for the `savings` plugin.
 
-## Cài đặt (userConfig)
+## Command
 
-`judgeModel`, `minLevel` (mức thấp nhất được chọn), `allowRaise`, `minConfidence`, `maxWaitMs`.
+`/effort-optimizer` shows the status and the last 5 turns. Options:
 
-## Kiểm tra
+| Option | Effect |
+|---|---|
+| `auto` | Apply the judge's level (the default) |
+| `suggest` | Only show the suggestion in the status line |
+| `off` | Turn the plugin off |
+| `haiku` | Use Haiku as the judge |
+| `sonnet` | Use Sonnet as the judge |
+| `reset` | Clear the counts |
+
+## Settings
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `judgeModel` | `haiku` | The judge: `haiku` or `sonnet` |
+| `minLevel` | `low` | The lowest level ever picked |
+| `allowRaise` | `false` | Let a hard prompt run above your setting |
+| `minConfidence` | `0.6` | How sure (0 to 1) the judge must be |
+| `maxWaitMs` | `3000` | How long the turn waits for the judge (at most 8000) |
+
+## Test
 
 ```bash
 claude plugin validate plugins/effort-optimizer

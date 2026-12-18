@@ -8,14 +8,21 @@
       "title": "Judge model",
       "description": "Who reads each prompt: haiku (cheapest) or sonnet",
       "default": "haiku",
-      "options": ["haiku", "sonnet"]
+      "options": [
+        "haiku",
+        "sonnet"
+      ]
     },
     "minLevel": {
       "type": "string",
       "title": "Lowest effort it may pick",
       "description": "The router never goes below this level",
       "default": "low",
-      "options": ["low", "medium", "high"]
+      "options": [
+        "low",
+        "medium",
+        "high"
+      ]
     },
     "allowRaise": {
       "type": "boolean",
@@ -35,5 +42,7 @@
       "description": "Past this, the turn starts at your own level",
       "default": 3000
     }
-  }
+  },
+  "license": "MIT",
+  "repository": "https://github.com/ntt0601zcoder/claude-usage-optimizer"
 }

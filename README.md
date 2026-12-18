@@ -1,15 +1,96 @@
 # claude-usage-optimizer
 
-Bộ mod/plugin cho Claude Code để usage dùng được lâu hơn: tối ưu effort, chọn model, read router.
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+![Claude Code](https://img.shields.io/badge/Claude%20Code-plugin%20marketplace-d97757)
 
-## Cấu trúc
+A plugin marketplace of four [Claude Code](https://claude.com/claude-code) mods that make your usage last longer. They hand cheap work to cheaper models and keep large text out of Claude's context, without changing your own settings.
 
-| Thư mục | Ý tưởng |
+| Plugin | What it does |
 |---|---|
-| `plugins/read-router/` | File đọc vào hoặc kết quả connector lớn → model rẻ (Haiku) đọc trước, Claude chỉ nhận ghi chú + số dòng + đường dẫn |
-| `plugins/model-router/` | Chấm độ khó việc của sub-agent → Haiku / Sonnet / giữ model chính |
-| `plugins/effort-optimizer/` | Đề xuất mức effort theo từng prompt (việc cơ học → thấp, việc rủi ro → cao) |
-| `plugins/savings/` | Bảng `/savings`: token đã tiết kiệm, hôm nay và từ trước tới nay |
-| `docs/` | Ghi chú thiết kế, tài liệu tham khảo |
+| [**read-router**](plugins/read-router) | Large file reads and large MCP connector results are read by Haiku first. Claude gets line-numbered notes and the path to the full text. |
+| [**model-router**](plugins/model-router) | Before a sub-agent starts, a cheap judge rates its task and runs simple jobs on Haiku and everyday jobs on Sonnet. It never moves a job to a costlier model. |
+| [**effort-optimizer**](plugins/effort-optimizer) | A cheap judge reads each prompt you send and lowers the effort for that one turn when the work is easy. |
+| [**savings**](plugins/savings) | `/savings` opens a side pane showing what the other three saved, today and in all. |
 
-Xem `docs/REFERENCES.md` để biết các nguồn tham khảo.
+Each plugin works on its own; install only the ones you want.
+
+## Installation
+
+Add the marketplace, then install the plugins you want:
+
+```bash
+/plugin marketplace add ntt0601zcoder/claude-usage-optimizer
+/plugin install read-router@claude-usage-optimizer
+/plugin install model-router@claude-usage-optimizer
+/plugin install effort-optimizer@claude-usage-optimizer
+/plugin install savings@claude-usage-optimizer
+```
+
+Or from a shell:
+
+```bash
+claude plugin install read-router --marketplace ntt0601zcoder/claude-usage-optimizer
+```
+
+Run `/reload-plugins` (or start a new session) to load them.
+
+## Usage
+
+The plugins work on their own once installed. Each one adds a slash command to check on it and change its mode:
+
+| Command | Options |
+|---|---|
+| `/read-router` | `status`, `on`, `off`, `full`, `haiku`, `sonnet`, `reset` |
+| `/model-router` | `status`, `on`, `off`, `haiku`, `sonnet`, `reset` |
+| `/effort-optimizer` | `status`, `auto`, `suggest`, `off`, `haiku`, `sonnet`, `reset` |
+| `/savings` | opens the savings pane |
+
+Settings for each plugin are listed in its own README, and can be changed in Claude Code's plugin settings.
+
+## How it works
+
+The plugins are Claude Code *mods*: TypeScript hooks modules loaded by the engine (`hooks/register.ts`). They hook these events:
+
+- **read-router**: `tool.run` for `Read` and MCP tools.
+- **model-router**: `agent.spawn`.
+- **effort-optimizer**: `prompt.submit` and `turn.step`.
+
+Each plugin falls back to normal behavior whenever its helper model fails, is too slow, or is not confident enough.
+
+Every decision is appended to a per-session ledger under `~/.claude/claude-usage-optimizer/<plugin>/ledger/`, which `savings` reads. Nothing leaves your machine except the helper-model calls, which go through your own Claude Code session.
+
+## Repository layout
+
+```
+.claude-plugin/marketplace.json   marketplace manifest
+plugins/<name>/
+  .claude-plugin/plugin.json      plugin manifest and settings (userConfig)
+  hooks/hooks.json                points to the hooks module
+  hooks/register.ts(x)            the mod itself
+  tests/*.test.ts(x)              tests run by `claude plugin test`
+docs/REFERENCES.md                prior art that inspired the design
+```
+
+## Development
+
+```bash
+git clone https://github.com/ntt0601zcoder/claude-usage-optimizer
+cd claude-usage-optimizer
+claude plugin validate .                  # marketplace manifest
+claude plugin validate plugins/read-router
+claude plugin test plugins/read-router
+```
+
+To try a local change, add the clone as a marketplace (`claude plugin marketplace add .`) and install from it. A plugin installed from a folder is read from that folder, so `/reload-plugins` picks up your edits.
+
+## Contributing
+
+Issues and pull requests are welcome. Please run `claude plugin validate` and `claude plugin test` on any plugin you change.
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md) and the [releases](https://github.com/ntt0601zcoder/claude-usage-optimizer/releases).
+
+## License
+
+[MIT](LICENSE)

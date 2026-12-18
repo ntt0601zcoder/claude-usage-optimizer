@@ -1,34 +1,54 @@
 # model-router
 
-Trước khi một sub-agent khởi động, một model chấm việc rẻ (Haiku mặc định, hoặc Sonnet) đọc nhiệm vụ của nó và xếp vào một trong ba mức:
+Before a sub-agent starts, a cheap judge reads its task and rates it. The judge is Haiku by default, or Sonnet if you choose.
 
-| Mức | Ví dụ | Chạy bằng |
+| Tier | Examples | Runs on |
 |---|---|---|
-| `fast` | tìm file, grep, đọc rồi báo lại, tóm tắt trang web, tra cứu | Haiku |
-| `balanced` | làm thay đổi đã rõ yêu cầu, viết test, sửa lỗi đã biết nguyên nhân | Sonnet |
-| `deep` | thiết kế, gỡ lỗi chưa rõ nguyên nhân, bảo mật, refactor lớn | giữ model chính |
+| `fast` | find files, grep, read and report, summarize a page, look something up | Haiku |
+| `balanced` | a well-defined change, writing tests, fixing a bug with a known cause | Sonnet |
+| `deep` | design, debugging an unknown cause, security, large refactors | the main model, unchanged |
 
-Model chính của cuộc chat không bao giờ bị đổi, và một việc không bao giờ bị chuyển sang model đắt hơn model chính.
+The chat's own model is never changed. A job only moves to a model cheaper than the main model, never to a costlier one.
 
-## Khi nào không can thiệp
+## Install
 
-- Lệnh gọi sub-agent đã ghi rõ `model` (Claude hoặc bạn đã chọn).
-- Fork, teammate, agent do workflow khởi động.
-- Loại agent không nằm trong `agentTypes` (mặc định chỉ `general-purpose` và `claude`; các loại như Explore thường đã có model riêng).
-- Model chính đã là Haiku.
-- Model chấm việc không chắc (dưới `minConfidence`), bị lỗi hoặc quá `timeoutMs`.
+```bash
+/plugin marketplace add ntt0601zcoder/claude-usage-optimizer
+/plugin install model-router@claude-usage-optimizer
+```
 
-Mỗi quyết định ghi một dòng vào `~/.claude/claude-usage-optimizer/model-router/ledger/<session>.jsonl`, mỗi phiên một file (dành cho mod savings).
+## When it steps aside
 
-## Lệnh
+- The sub-agent call already names a `model`, chosen by Claude or by you.
+- Forks, teammates, and agents started by a workflow.
+- Agent types not listed in `agentTypes`. By default that list holds only `general-purpose` and `claude`; types such as Explore usually have a model of their own.
+- The main model is already Haiku.
+- The judge is not confident enough (below `minConfidence`), fails, or exceeds `timeoutMs`.
 
-`/model-router` xem trạng thái, số việc đã chuyển và 5 quyết định gần nhất; thêm `on`, `off`, `haiku`, `sonnet` (đổi model chấm việc), `reset`.
+Each decision adds a line to `~/.claude/claude-usage-optimizer/model-router/ledger/<session>.jsonl`, for the `savings` plugin.
 
-## Cài đặt (userConfig)
+## Command
 
-`judgeModel`, `minConfidence`, `agentTypes`, `timeoutMs`.
+`/model-router` shows the status, how many jobs were moved, and the last 5 decisions. Options:
 
-## Kiểm tra
+| Option | Effect |
+|---|---|
+| `on` | Turn routing on |
+| `off` | Turn routing off |
+| `haiku` | Use Haiku as the judge |
+| `sonnet` | Use Sonnet as the judge |
+| `reset` | Clear the counts |
+
+## Settings
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `judgeModel` | `haiku` | The judge: `haiku` or `sonnet` |
+| `minConfidence` | `0.6` | How sure (0 to 1) the judge must be before a job moves |
+| `agentTypes` | `general-purpose,claude` | Sub-agent types the router may move |
+| `timeoutMs` | `8000` | Past this, the sub-agent starts on the model it would have had |
+
+## Test
 
 ```bash
 claude plugin validate plugins/model-router

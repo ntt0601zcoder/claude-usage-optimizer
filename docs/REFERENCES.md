@@ -1,15 +1,31 @@
-# Tham khảo
+# References
 
-## usage-mods (local, ~/Downloads/usage-mods, MIT)
-Marketplace gồm 5 plugin dạng mod (hooks module `register.tsx`):
-- `read-router`: ngưỡng ~2.000 token cho file, ~16.000 ký tự cho kết quả connector; Read có range < 100 dòng giữ nguyên để Edit vẫn chạy; chia chunk 120k ký tự, tối đa 8 chunk; bỏ qua tool của app/browser/mod khác.
-- `subagent-router`: model "judge" (Sonnet mặc định, Haiku rẻ hơn ~20 lần) chọn fast/balanced/deep; ngưỡng tự tin để nâng (0.3) và hạ (0.6); timeout 8s thì để nguyên.
-- `effort-optimizer`: Haiku đọc prompt + câu trả lời trước → hộp thoại Switch/Keep, chạy `/effort` thật.
-- `mods`: bảng bật/tắt mod qua `claude plugin enable/disable`.
-- `savings`: đọc log `~/.claude/usage-mods/savings.jsonl`.
+These projects shaped the ideas in this repository. All code here was written from scratch.
 
-## Plugin trong Anthropic Directory (cộng đồng, chỉ có mô tả)
-- **Frugal**: router gửi mỗi sub-task tới cách chạy rẻ nhất có thể thành công, chỉ nâng cấp khi thất bại đã được kiểm chứng. Có agent builder/extractor/mechanic/sage/scout và hook UserPromptSubmit, PreToolUse, SubagentStop.
-- **Effort Optimizer**: skill chỉnh effort theo mức rủi ro thật: nhanh với bước cơ học, đảo ngược được; chậm và kiểm chứng với auth, bảo mật, production.
-- **Wave Planning**: skill `model-routing` cho subagent chạy song song theo wave.
-- **token-usage**: phân bổ token theo command/skill/agent/model, có MCP server và hook Stop/SubagentStop.
+## usage-mods (MIT)
+
+A marketplace of five mods built as hooks modules (`register.tsx`):
+
+- **read-router** condenses large reads with these limits:
+  - files over about 2,000 tokens;
+  - connector results over about 16,000 characters;
+  - ranged reads under 100 lines stay whole, so Edit still works;
+  - text is cut into chunks of 120k characters, at most 8 chunks;
+  - tools of the app, the browser and other mods are skipped.
+- **subagent-router**:
+  - a judge model (Sonnet by default, or Haiku at about 1/20 the cost) picks fast, balanced or deep;
+  - it needs a confidence of 0.3 to raise a model and 0.6 to lower one;
+  - after an 8 s timeout the agent runs unchanged.
+- **effort-optimizer**: Haiku reads the prompt and the previous reply, then shows a Switch/Keep dialog that runs the real `/effort` command.
+- **mods**: a pane to enable or disable mods through `claude plugin enable/disable`.
+- **savings**: reads a log at `~/.claude/usage-mods/savings.jsonl`.
+
+## Community plugins in the Anthropic Directory (descriptions only)
+
+- **Frugal**:
+  - a router that sends each sub-task to the cheapest setup likely to succeed, and escalates only after a verified failure;
+  - it ships builder, extractor, mechanic, sage and scout agents;
+  - it adds UserPromptSubmit, PreToolUse and SubagentStop hooks.
+- **Effort Optimizer**: a skill that sets effort by real risk. It is fast on mechanical, reversible steps, and slow with verification on auth, security and production.
+- **Wave Planning**: a `model-routing` skill for sub-agents run in parallel waves.
+- **token-usage**: attributes tokens to commands, skills, agents and models, with an MCP server and Stop/SubagentStop hooks.
